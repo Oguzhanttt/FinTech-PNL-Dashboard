@@ -239,7 +239,7 @@
 
 <script>
     let anlikAltinKuru = parseFloat(localStorage.getItem('altin_kuru')) || 6641;
-    let otomatikBozdurmaKuru = 6359;
+    let otomatikBozdurmaKuru = 0;
 
     function temaDegistir(temaAdi) {
         document.body.setAttribute('data-theme', temaAdi);
@@ -283,7 +283,7 @@
             localStorage.setItem('altin_kuru', anlikAltinKuru);
 
             // YAPI KREDİ BOZDURMA SİMÜLASYONU (%4.25 Makas)
-            otomatikBozdurmaKuru = Math.round(anlikAltinKuru * 0.9575);
+            otomatikBozdurmaKuru = Math.round(anlikAltinKuru * 0.9685);
 
             if(!localStorage.getItem('manuel_bozdurma_kuru')) {
                 document.getElementById('kurBilgiText').innerText = "Yapı Kredi Makas (DİREKT BAĞLANTI) ●";
