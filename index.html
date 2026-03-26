@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Saha Operasyon Merkezi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0B1120; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: background-color 0.4s ease; }
+        .glass { background: #111827; border: 1px solid #1f2937; border-radius: 16px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5); transition: all 0.4s ease; }
+        input { background: #1f2937 !important; color: white !important; border: 1px solid #374151 !important; transition: all 0.3s; }
+        input:focus { border-color: #3b82f6 !important; outline: none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .gold-input:focus { border-color: #eab308 !important; box-shadow: 0 0 0 2px rgba(234, 179, 8, 0.2); }
+        .blue-btn { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); transition: all 0.4s ease; }
+        .gold-btn { background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%); color: black; box-shadow: 0 4px 15px rgba(234, 179, 8, 0.3); }
+        .nav-item { color: #4b5563; transition: all 0.2s; }
+        .nav-item.active { color: #3b82f6; }
+        .progress-bar { transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        ::-webkit-scrollbar { display: none; }
+        .tab-content { display: none; animation: fadeIn 0.3s; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        .live-dot { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+        .digital-clock { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+        .target-gradient-motor { background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%); }
+        .target-gradient-araba { background: linear-gradient(90deg, #4c1d95 0%, #a855f7 100%); }
+        .glow-tip { box-shadow: -2px 0 10px 4px rgba(255,255,255,0.4); }
+
+        /* TEMA MOTORU */
+        body[data-theme="rossoneri"] { background-color: #0f0202 !important; }
+        body[data-theme="rossoneri"] .glass { background-color: #1a0505 !important; border-color: #3f0a0a !important; }
+        body[data-theme="rossoneri"] .border-blue-500 { border-color: #ef4444 !important; }
+        body[data-theme="rossoneri"] .text-blue-400, body[data-theme="rossoneri"] .text-blue-500 { color: #ef4444 !important; }
+        body[data-theme="rossoneri"] .bg-blue-600 { background-color: #ef4444 !important; }
+        body[data-theme="rossoneri"] .target-gradient-motor { background: linear-gradient(90deg, #7f1d1d 0%, #ef4444 100%) !important; }
+        body[data-theme="rossoneri"] .blue-btn { background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important; box-shadow: 0 4px 15px rgba(220, 38, 38, 0.3) !important; }
+        body[data-theme="rossoneri"] .nav-item.active { color: #ef4444 !important; }
+
+        body[data-theme="matrix"] { background-color: #021004 !important; }
+        body[data-theme="matrix"] .glass { background-color: #051f0b !important; border-color: #0d3b17 !important; }
+        body[data-theme="matrix"] .border-blue-500, body[data-theme="matrix"] .border-purple-500 { border-color: #22c55e !important; }
+        body[data-theme="matrix"] .text-blue-400, body[data-theme="matrix"] .text-purple-400, body[data-theme="matrix"] .text-blue-500 { color: #22c55e !important; }
+        body[data-theme="matrix"] .target-gradient-motor, body[data-theme="matrix"] .target-gradient-araba { background: linear-gradient(90deg, #14532d 0%, #22c55e 100%) !important; }
+        body[data-theme="matrix"] .blue-btn { background: linear-gradient(135deg, #16a34a 0%, #14532d 100%) !important; box-shadow: 0 4px 15px rgba(34, 197, 94, 0.3) !important; }
+        body[data-theme="matrix"] .nav-item.active { color: #22c55e !important; }
+
+        body[data-theme="galacticos"] { background-color: #0f172a !important; }
+        body[data-theme="galacticos"] .glass { background-color: #1e293b !important; border-color: #eab308 !important; }
+        body[data-theme="galacticos"] .border-blue-500 { border-color: #eab308 !important; }
+        body[data-theme="galacticos"] .text-blue-400, body[data-theme="galacticos"] .text-blue-500 { color: #facc15 !important; }
+        body[data-theme="galacticos"] .target-gradient-motor { background: linear-gradient(90deg, #a16207 0%, #facc15 100%) !important; }
+        body[data-theme="galacticos"] .blue-btn { background: linear-gradient(135deg, #ca8a04 0%, #854d0e 100%) !important; box-shadow: 0 4px 15px rgba(234, 179, 8, 0.3) !important; }
+        body[data-theme="galacticos"] .border-purple-500 { border-color: #3b82f6 !important; }
+        body[data-theme="galacticos"] .text-purple-400 { color: #60a5fa !important; }
+        body[data-theme="galacticos"] .target-gradient-araba { background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%) !important; }
+        body[data-theme="galacticos"] .nav-item.active { color: #facc15 !important; }
+    </style>
+</head>
+<body data-theme="default" class="h-screen flex flex-col relative overflow-hidden max-w-md mx-auto border-x border-gray-800 shadow-2xl bg-[#0B1120]">
+
+<div id="tab-ozet" class="tab-content flex-1 overflow-y-auto p-5 pb-24">
+    <div class="glass p-6 text-center mb-5 border-t-4 border-blue-500">
+        <p class="text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-1">Nakit Kumbara</p>
+        <h2 id="totalKumbara" class="text-4xl font-black text-white">0 TL</h2>
+        <p class="text-[10px] text-gray-500 mt-2">Toplam Satış: <span id="totalSatis" class="text-gray-300 font-bold">0 Adet</span></p>
+    </div>
+
+    <div class="glass p-5 mb-5">
+        <h3 class="text-xs font-black text-gray-300 tracking-widest uppercase mb-6 text-center">Gelecek Planı & Teslimat 🎯</h3>
+
+        <div class="mb-6">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h4 class="text-xs font-bold text-white tracking-wider">🏍️ YENİ MOTOR <span id="motorHedefLabel" class="text-gray-500 font-normal text-[10px] ml-1">(150B ₺)</span></h4>
+                    <p id="motorKalan" class="text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-wider">Kalan: 150.000 TL</p>
+                </div>
+                <span id="motorYuzde" class="text-2xl font-black text-blue-400 drop-shadow-md">%0</span>
+            </div>
+            <div class="w-full bg-gray-900 rounded-full h-4 border border-gray-700/50 p-[2px] overflow-hidden mb-2">
+                <div id="motorBar" class="target-gradient-motor h-full rounded-full progress-bar relative" style="width: 0%">
+                    <div class="absolute right-0 top-0 bottom-0 w-1.5 bg-white/80 rounded-full glow-tip"></div>
+                </div>
+            </div>
+            <p id="motorTahmin" class="text-[9px] text-gray-400 text-right italic">⏳ Tahmini Teslimat: Hesaplanıyor...</p>
+        </div>
+
+        <div>
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h4 class="text-xs font-bold text-white tracking-wider">🚗 BÜYÜK HEDEF <span id="arabaHedefLabel" class="text-gray-500 font-normal text-[10px] ml-1">(500B ₺)</span></h4>
+                    <p id="arabaKalan" class="text-[10px] font-bold text-purple-400 mt-1 uppercase tracking-wider">Kalan: 500.000 TL</p>
+                </div>
+                <span id="arabaYuzde" class="text-2xl font-black text-purple-400 drop-shadow-md">%0</span>
+            </div>
+            <div class="w-full bg-gray-900 rounded-full h-4 border border-gray-700/50 p-[2px] overflow-hidden mb-2">
+                <div id="arabaBar" class="target-gradient-araba h-full rounded-full progress-bar relative" style="width: 0%">
+                    <div class="absolute right-0 top-0 bottom-0 w-1.5 bg-white/80 rounded-full glow-tip"></div>
+                </div>
+            </div>
+            <p id="arabaTahmin" class="text-[9px] text-gray-400 text-right italic">⏳ Tahmini Teslimat: Hesaplanıyor...</p>
+        </div>
+    </div>
+
+    <div class="glass p-5 mb-2 border-l-4 border-yellow-500 bg-gradient-to-r from-[#111827] to-[#1a1c14]">
+        <h3 class="text-xs font-black text-yellow-500 tracking-widest uppercase mb-4 text-center">🏆 Şampiyonlar Ligi</h3>
+
+        <div class="space-y-3">
+            <div class="flex justify-between items-center border-b border-gray-800 pb-3">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">⭐ En İyi Günün</span>
+                <div class="text-right">
+                    <span id="rekorTutar" class="text-sm font-black text-white">0 TL</span>
+                    <p id="rekorTarih" class="text-[8px] text-gray-500 mt-0.5">-</p>
+                </div>
+            </div>
+            <div class="flex justify-between items-center">
+                <span class="text-[10px] font-bold text-gray-400 uppercase">📊 Günlük Ortalaman</span>
+                <span id="ortalamaKazanc" class="text-sm font-black text-blue-400">0 TL</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button onclick="document.getElementById('targetModal').classList.toggle('hidden')" class="w-full text-[9px] text-gray-600 font-bold uppercase tracking-widest hover:text-gray-400 transition mb-2">
+            [ Ayarlar ve Tema ]
+        </button>
+        <div id="targetModal" class="hidden glass p-4 space-y-4 border border-gray-800 mb-4">
+            <div>
+                <p class="text-[9px] text-gray-500 font-bold uppercase mb-2">Hedefleri Güncelle</p>
+                <div class="flex gap-2 mb-2">
+                    <input type="number" id="setMotor" class="w-1/2 p-2 rounded-lg text-xs" placeholder="Motor (Örn: 150000)">
+                    <input type="number" id="setAraba" class="w-1/2 p-2 rounded-lg text-xs" placeholder="Araba (Örn: 500000)">
+                </div>
+                <button onclick="hedefleriKaydet()" class="w-full blue-btn py-2 rounded-lg text-[10px] font-bold uppercase">Hedefleri Kaydet</button>
+            </div>
+            <div class="pt-3 border-t border-gray-800">
+                <p class="text-[9px] text-gray-500 font-bold uppercase mb-2">Tema Seçimi</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="temaDegistir('default')" class="p-2 rounded bg-[#0B1120] border border-blue-500 text-[10px] text-white font-bold transition active:scale-95">Klasik Gece</button>
+                    <button onclick="temaDegistir('rossoneri')" class="p-2 rounded bg-[#120000] border border-red-500 text-[10px] text-white font-bold transition active:scale-95">Rossoneri</button>
+                    <button onclick="temaDegistir('matrix')" class="p-2 rounded bg-[#021004] border border-green-500 text-[10px] text-white font-bold transition active:scale-95">Matrix Yeşili</button>
+                    <button onclick="temaDegistir('galacticos')" class="p-2 rounded bg-[#0f172a] border border-yellow-500 text-[10px] text-white font-bold transition active:scale-95">Galacticos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="tab-islem" class="tab-content active flex-1 overflow-y-auto p-5 pb-24">
+    <div class="flex items-center justify-between glass p-4 mb-5 border-l-4 border-purple-500 bg-gradient-to-r from-[#111827] to-[#151226]">
+        <div>
+            <p id="currentDate" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Yükleniyor...</p>
+            <h3 id="currentDay" class="text-lg font-black text-white mt-1 uppercase">Yükleniyor...</h3>
+        </div>
+        <div class="text-right">
+            <h2 id="currentTime" class="text-3xl font-black text-purple-400 tracking-tighter digital-clock">00:00:00</h2>
+        </div>
+    </div>
+
+    <div class="glass p-5 mb-5 border-l-4 border-blue-500">
+        <h3 class="text-xs font-bold text-gray-300 mb-4 uppercase tracking-widest">🛒 Satış & Bahşiş</h3>
+        <div class="space-y-3">
+            <input type="number" id="satis" class="w-full p-4 rounded-xl text-lg font-bold text-center" placeholder="Satış Adedi (Örn: 30)">
+            <input type="number" id="bahsis" class="w-full p-4 rounded-xl text-lg font-bold text-center" placeholder="Bahşiş (TL)">
+            <button onclick="hesapla()" class="blue-btn w-full py-4 rounded-xl font-black text-sm tracking-widest uppercase active:scale-95 transition-transform">SATIŞI KAYDET</button>
+        </div>
+    </div>
+
+    <div class="glass p-5 border-l-4 border-yellow-500 bg-gradient-to-r from-[#111827] to-[#1a1c14]">
+        <h3 class="text-xs font-bold text-yellow-500 mb-4 uppercase tracking-widest">✨ Fiziksel Altın Ekle</h3>
+        <div class="flex gap-2">
+            <input type="number" step="0.01" id="altinGiris" class="w-1/3 p-3 rounded-xl text-[11px] font-bold text-center border-gray-700" placeholder="Gram">
+            <input type="number" id="altinMaliyet" class="w-1/3 p-3 rounded-xl text-[11px] font-bold text-center border-gray-700" placeholder="Alış Maliyet ₺">
+            <button onclick="altinEkle()" class="w-1/3 gold-btn text-black font-extrabold rounded-xl text-[10px] uppercase tracking-wider active:scale-95 transition-transform">Kasaya At</button>
+        </div>
+        <p class="text-[8px] text-gray-500 mt-2 text-center">Banka'dan altını alırken senden kesilen gerçek rakamı yaz.</p>
+    </div>
+</div>
+
+<div id="tab-kasa" class="tab-content flex-1 overflow-y-auto p-5 pb-24">
+    <div class="glass p-6 text-center mb-5 bg-gradient-to-b from-[#1a1c14] to-[#0B1120] border-t-4 border-yellow-500 shadow-[0_0_20px_rgba(234,179,8,0.2)]">
+        <p class="text-[10px] font-bold text-yellow-500 uppercase mb-2 tracking-widest">Toplam Bozdurma Değeri</p>
+        <h2 id="altinTLText" class="text-4xl font-black text-green-400 drop-shadow-sm">0 TL</h2>
+        <div class="flex justify-center items-center gap-4 mt-4 border-t border-gray-800 pt-4 text-center">
+            <div>
+                <p class="text-[9px] text-gray-500 uppercase font-bold">Toplam Gram</p>
+                <p id="toplamAltin" class="text-xl font-black text-white">0.00 Gr</p>
+            </div>
+            <div class="w-px h-8 bg-gray-800"></div>
+            <div>
+                <p class="text-[9px] text-gray-500 uppercase font-bold">Banka Bozdurma Kuru</p>
+                <div class="flex items-center gap-1 justify-center">
+                    <input type="number" id="manuelKur" onchange="kurGuncelle()" class="w-20 bg-transparent text-yellow-500 font-black outline-none text-center text-lg border-b border-yellow-500/30 pb-1">
+                    <span class="text-[10px] text-yellow-600 font-bold">₺</span>
+                </div>
+            </div>
+        </div>
+        <p id="kurBilgiText" class="text-[8px] text-gray-500 mt-3 uppercase tracking-tighter">Banka Satış Kuru (Oto veya Manuel)</p>
+    </div>
+
+    <div class="glass p-5 text-center mb-5 border border-gray-800">
+        <p class="text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-1">Cebinden Çıkan Toplam Maliyet</p>
+        <h2 id="altinMaliyetKarsiligi" class="text-xl font-black text-gray-300">0 TL</h2>
+        <p id="genelKarZarar" class="text-[11px] font-black mt-2 tracking-wider text-gray-500">Net PNL: Hesaplanıyor...</p>
+    </div>
+
+    <h3 class="text-[10px] font-bold text-gray-500 tracking-widest uppercase mb-3 ml-2">Kasa Hareketleri & PNL</h3>
+    <div id="altinGeçmişiContainer" class="space-y-2"></div>
+</div>
+
+<div id="tab-gecmis" class="tab-content flex-1 overflow-y-auto p-5 pb-24">
+    <h2 class="text-center text-sm font-bold tracking-widest mb-5 text-gray-400 uppercase">Geçmiş Operasyonlar</h2>
+    <div id="historyContainer" class="space-y-4"></div>
+    <div class="text-center mt-10 pb-4 border-t border-gray-800 pt-4">
+        <button onclick="verileriTemizle()" class="text-[10px] text-red-500/50 hover:text-red-500 font-bold tracking-widest uppercase transition">⚠️ Tüm Sistemi Sıfırla (Tehlikeli)</button>
+    </div>
+</div>
+
+<div class="absolute bottom-0 w-full bg-[#0B1120] border-t border-gray-800 flex justify-between px-2 py-2 pb-6 z-10">
+    <button onclick="switchTab('ozet', this)" class="nav-item flex flex-col items-center p-2 w-1/4 text-gray-500">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        <span class="text-[9px] font-bold uppercase mt-1">ÖZET</span>
+    </button>
+    <button onclick="switchTab('islem', this)" class="nav-item active flex flex-col items-center p-2 w-1/4 text-blue-500">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+        <span class="text-[9px] font-bold uppercase mt-1">İŞLEM</span>
+    </button>
+    <button onclick="switchTab('kasa', this)" class="nav-item flex flex-col items-center p-2 w-1/4 text-gray-500">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[9px] font-bold uppercase mt-1">KASA</span>
+    </button>
+    <button onclick="switchTab('gecmis', this)" class="nav-item flex flex-col items-center p-2 w-1/4 text-gray-500">
+        <svg class="w-6 h-6 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <span class="text-[9px] font-bold uppercase mt-1">GEÇMİŞ</span>
+    </button>
+</div>
+
+<script>
+    let anlikAltinKuru = parseFloat(localStorage.getItem('altin_kuru')) || 6641;
+    let otomatikBozdurmaKuru = 6359;
+
+    function temaDegistir(temaAdi) {
+        document.body.setAttribute('data-theme', temaAdi);
+        localStorage.setItem('saha_tema', temaAdi);
+    }
+
+    function saatiGuncelle() {
+        const simdi = new Date();
+        const saat = simdi.getHours().toString().padStart(2, '0');
+        const dakika = simdi.getMinutes().toString().padStart(2, '0');
+        const saniye = simdi.getSeconds().toString().padStart(2, '0');
+
+        const gunler = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+        const aylar = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+
+        const gunIsmi = gunler[simdi.getDay()];
+        const tamTarih = simdi.getDate() + ' ' + aylar[simdi.getMonth()] + ' ' + simdi.getFullYear();
+
+        document.getElementById('currentTime').innerText = `${saat}:${dakika}:${saniye}`;
+        document.getElementById('currentDate').innerText = tamTarih;
+        document.getElementById('currentDay').innerText = gunIsmi;
+    }
+
+    async function canliKurCek() {
+        try {
+            // KÖPRÜYÜ ÇÖPE ATTIK! Direkt Binance'in kalbine bağlanıyoruz.
+            let response = await fetch('https://api.binance.com/api/v3/ticker/price?symbols=%5B%22PAXGUSDT%22,%22USDTTRY%22%5D');
+
+            // Eğer Binance cevap vermezse hataya düşür
+            if(!response.ok) throw new Error("Binance API Yanıt Vermedi");
+
+            let data = await response.json();
+
+            let paxg = data.find(x => x.symbol === 'PAXGUSDT').price;
+            let usdt = data.find(x => x.symbol === 'USDTTRY').price;
+
+            let safSpotKuru = (parseFloat(paxg) / 31.1034) * parseFloat(usdt);
+
+            // YAPI KREDİ ALIŞ SİMÜLASYONU
+            anlikAltinKuru = Math.floor(safSpotKuru * 1.0155);
+            localStorage.setItem('altin_kuru', anlikAltinKuru);
+
+            // YAPI KREDİ BOZDURMA SİMÜLASYONU (%4.25 Makas)
+            otomatikBozdurmaKuru = Math.round(anlikAltinKuru * 0.9575);
+
+            if(!localStorage.getItem('manuel_bozdurma_kuru')) {
+                document.getElementById('kurBilgiText').innerText = "Yapı Kredi Makas (DİREKT BAĞLANTI) ●";
+                document.getElementById('kurBilgiText').className = "text-[8px] text-green-400 mt-3 uppercase font-bold tracking-tighter";
+            }
+
+            yukle();
+        } catch(e) {
+            console.log("Binance Hatası:", e);
+            // Hata alırsak ekranda kırmızı renkle uyar!
+            document.getElementById('kurBilgiText').innerText = "BAĞLANTI KOPTU - MANUEL GİRİNİZ";
+            document.getElementById('kurBilgiText').className = "text-[8px] text-red-500 mt-3 uppercase font-bold tracking-tighter";
+        }
+    }
+
+    function kurGuncelle() {
+        let girilenKur = parseFloat(document.getElementById('manuelKur').value);
+        if (!isNaN(girilenKur) && girilenKur > 0) {
+            localStorage.setItem('manuel_bozdurma_kuru', girilenKur);
+            document.getElementById('kurBilgiText').innerText = "Sizin Girdiğiniz Banka Kuru";
+            document.getElementById('kurBilgiText').className = "text-[8px] text-yellow-500 mt-3 uppercase font-bold tracking-tighter";
+            yukle();
+        } else {
+            localStorage.removeItem('manuel_bozdurma_kuru');
+            document.getElementById('kurBilgiText').innerText = "Yapı Kredi Tahmini Makas (Otomatik) ●";
+            document.getElementById('kurBilgiText').className = "text-[8px] text-blue-400 mt-3 uppercase font-bold tracking-tighter";
+            yukle();
+        }
+    }
+
+    function hedefleriKaydet() {
+        let m = document.getElementById('setMotor').value;
+        let a = document.getElementById('setAraba').value;
+        if(m) { localStorage.setItem('hedef_motor', m); }
+        if(a) { localStorage.setItem('hedef_araba', a); }
+        document.getElementById('targetModal').classList.add('hidden');
+        yukle();
+        document.getElementById('setMotor').value = '';
+        document.getElementById('setAraba').value = '';
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+
+        document.querySelectorAll('.nav-item').forEach(el => {
+            el.classList.remove('active', 'text-blue-500');
+            el.classList.add('text-gray-500');
+        });
+        btnElement.classList.remove('text-gray-500');
+        btnElement.classList.add('active', 'text-blue-500');
+
+        if(tabId === 'gecmis') gecmisiYukle();
+    }
+
+    function getWeekNumber(d) {
+        d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+        return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7);
+    }
+
+    function altinEkle() {
+        let girilen = parseFloat(document.getElementById('altinGiris').value);
+        let maliyet = parseFloat(document.getElementById('altinMaliyet').value);
+        if(isNaN(girilen) || girilen <= 0) return;
+
+        let alisKuru = (!isNaN(maliyet) && maliyet > 0) ? maliyet : anlikAltinKuru;
+
+        let altinKayitlari = JSON.parse(localStorage.getItem('altin_kayitlari')) || [];
+
+        altinKayitlari.push({
+            id: Date.now(),
+            gr: girilen,
+            tarih: new Date().toLocaleDateString('tr-TR'),
+            alisFiyati: alisKuru
+        });
+
+        localStorage.setItem('altin_kayitlari', JSON.stringify(altinKayitlari));
+        document.getElementById('altinGiris').value = '';
+        document.getElementById('altinMaliyet').value = '';
+        yukle();
+        alert(`Kütle Eklendi devrem! (Maliyetin: ${alisKuru.toLocaleString()} ₺) ✨`);
+    }
+
+    function altinSil(id) {
+        if(confirm("Bu kütle girişini silmek istediğine emin misin devrem?")) {
+            let altinKayitlari = JSON.parse(localStorage.getItem('altin_kayitlari')) || [];
+            altinKayitlari = altinKayitlari.filter(a => a.id !== id);
+            localStorage.setItem('altin_kayitlari', JSON.stringify(altinKayitlari));
+            yukle();
+        }
+    }
+
+    function hesapla() {
+        const satis = parseInt(document.getElementById('satis').value);
+        const bahsis = parseInt(document.getElementById('bahsis').value) || 0;
+
+        if(isNaN(satis) || satis <= 0) {
+            alert("Önce satış adedini girmelisin devrem!");
+            return;
+        }
+
+        let bugunTarih = new Date();
+        let gunIndex = bugunTarih.getDay();
+        const yevmiye = (gunIndex === 0 || gunIndex === 6) ? 900 : 700;
+
+        let prim = (satis > 15) ? Math.floor((satis - 15) / 3) * 100 : 0;
+        const bugunKazanc = yevmiye + prim + bahsis;
+
+        let kayitlar = JSON.parse(localStorage.getItem('saha_kayitlar')) || [];
+        let tarihStr = bugunTarih.getFullYear() + "-" + String(bugunTarih.getMonth()+1).padStart(2,'0') + "-" + String(bugunTarih.getDate()).padStart(2,'0');
+
+        kayitlar.push({
+            id: Date.now(),
+            tarih: bugunTarih.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }),
+            gercekTarih: bugunTarih.toISOString(),
+            sadeTarih: tarihStr,
+            satis: satis,
+            kazanc: bugunKazanc,
+            not: (gunIndex === 0 || gunIndex === 6) ? "Hafta Sonu" : "Hafta İçi"
+        });
+
+        localStorage.setItem('saha_kayitlar', JSON.stringify(kayitlar));
+
+        document.getElementById('satis').value = '';
+        document.getElementById('bahsis').value = '';
+        yukle();
+
+        let bildirimMesaji = (gunIndex === 0 || gunIndex === 6)
+            ? "Hafta Sonu yevmiyesi (900 TL) üzerinden hesaplandı ve eklendi! 🚀"
+            : "Hafta İçi yevmiyesi (700 TL) üzerinden hesaplandı ve eklendi! 🚀";
+
+        alert(bildirimMesaji);
+        document.querySelector('.nav-item').click();
+    }
+
+    function kayitSil(id) {
+        if(confirm("Bu satış kaydını silmek istediğine emin misin devrem?")) {
+            let kayitlar = JSON.parse(localStorage.getItem('saha_kayitlar')) || [];
+            kayitlar = kayitlar.filter(k => k.id !== id);
+            localStorage.setItem('saha_kayitlar', JSON.stringify(kayitlar));
+            yukle();
+            gecmisiYukle();
+        }
+    }
+
+    function yukle() {
+        let kayitliBozdurma = localStorage.getItem('manuel_bozdurma_kuru');
+        let guncelBozdurmaKuru = kayitliBozdurma ? parseFloat(kayitliBozdurma) : otomatikBozdurmaKuru;
+
+        document.getElementById('manuelKur').value = guncelBozdurmaKuru;
+
+        let motorHedef = parseFloat(localStorage.getItem('hedef_motor')) || 150000;
+        let arabaHedef = parseFloat(localStorage.getItem('hedef_araba')) || 500000;
+
+        document.getElementById('motorHedefLabel').innerText = `(${Math.floor(motorHedef/1000)}B ₺)`;
+        document.getElementById('arabaHedefLabel').innerText = `(${Math.floor(arabaHedef/1000)}B ₺)`;
+
+        let eskiAltin = localStorage.getItem('altin_kasa');
+        let altinKayitlari = JSON.parse(localStorage.getItem('altin_kayitlari')) || [];
+
+        if (eskiAltin && parseFloat(eskiAltin) > 0 && altinKayitlari.length === 0) {
+            altinKayitlari.push({id: Date.now(), gr: parseFloat(eskiAltin), tarih: "Önceki Bakiye", alisFiyati: anlikAltinKuru});
+            localStorage.setItem('altin_kayitlari', JSON.stringify(altinKayitlari));
+            localStorage.removeItem('altin_kasa');
+        }
+
+        let toplamAltin = 0;
+        let toplamMaliyet = 0;
+        let altinHtml = '';
+
+        altinKayitlari.slice().reverse().forEach(a => {
+            toplamAltin += a.gr;
+            let alis = a.alisFiyati || anlikAltinKuru;
+            let maliyet = a.gr * alis;
+            toplamMaliyet += maliyet;
+
+            let guncelDeger = a.gr * guncelBozdurmaKuru;
+            let karZarar = guncelDeger - maliyet;
+            let yuzde = maliyet > 0 ? (karZarar / maliyet) * 100 : 0;
+
+            let renk = karZarar > 0 ? "text-green-500" : (karZarar < 0 ? "text-red-500" : "text-gray-500");
+            let ok = karZarar > 0 ? "▲" : (karZarar < 0 ? "▼" : "—");
+            let kzText = karZarar !== 0 ? `${ok} ${Math.floor(karZarar).toLocaleString()} ₺` : "Başabaş";
+
+            altinHtml += `
+                <div class="glass p-3 flex justify-between items-center border-b border-gray-800 last:border-0 mb-2">
+                    <div class="flex-1">
+                        <span class="text-[10px] text-gray-400 font-bold">${a.tarih}</span>
+                        <p class="text-[8px] text-gray-500 mt-1 uppercase tracking-wider">Maliyet: ${alis.toLocaleString()} ₺/Gr</p>
+                    </div>
+                    <div class="text-right mr-3">
+                        <span class="text-sm font-black text-yellow-500 block mb-0.5">${a.gr} Gr</span>
+                        <span class="text-[9px] font-bold ${renk}">${kzText}</span>
+                    </div>
+                    <button onclick="altinSil(${a.id})" class="text-red-500/50 hover:text-red-500 transition ml-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                    </button>
+                </div>`;
+        });
+        let altinContainer = document.getElementById('altinGeçmişiContainer');
+        if(altinContainer) altinContainer.innerHTML = altinHtml || '<p class="text-center text-[10px] text-gray-600 italic">Kasa boş, siftah bekliyor.</p>';
+
+        document.getElementById('toplamAltin').innerText = toplamAltin.toFixed(2) + " Gr";
+
+        let altinBozdurmaTL = Math.floor(toplamAltin * guncelBozdurmaKuru);
+        document.getElementById('altinTLText').innerText = altinBozdurmaTL.toLocaleString() + " TL";
+
+        document.getElementById('altinMaliyetKarsiligi').innerText = Math.floor(toplamMaliyet).toLocaleString() + " TL";
+
+        let genelKarZararEl = document.getElementById('genelKarZarar');
+        if(genelKarZararEl) {
+            if(toplamAltin > 0) {
+                let genelKar = altinBozdurmaTL - Math.floor(toplamMaliyet);
+                let genelYuzde = toplamMaliyet > 0 ? (genelKar / toplamMaliyet) * 100 : 0;
+                let gRenk = genelKar > 0 ? "text-green-500" : (genelKar < 0 ? "text-red-500" : "text-gray-500");
+                let gOk = genelKar > 0 ? "▲" : (genelKar < 0 ? "▼" : "");
+                let gIsaret = genelKar > 0 ? "+" : "";
+
+                genelKarZararEl.innerHTML = `NET PNL: <span class="${gRenk} text-[13px] ml-1">${gOk} ${gIsaret}${genelKar.toLocaleString()} ₺ (%${genelYuzde.toFixed(1)})</span>`;
+            } else {
+                genelKarZararEl.innerHTML = "Net PNL: Kasa Boş";
+            }
+        }
+
+        let kayitlar = JSON.parse(localStorage.getItem('saha_kayitlar')) || [];
+        let toplamSatis = 0;
+        let toplamKumbara = 0;
+
+        let enIyiKazanc = 0;
+        let enIyiTarih = "-";
+        let essizGunler = new Set();
+
+        kayitlar.forEach(k => {
+            toplamSatis += k.satis;
+            toplamKumbara += k.kazanc;
+
+            if(k.kazanc > enIyiKazanc) {
+                enIyiKazanc = k.kazanc;
+                enIyiTarih = k.tarih;
+            }
+
+            if(k.sadeTarih) {
+                essizGunler.add(k.sadeTarih);
+            }
+        });
+
+        document.getElementById('totalSatis').innerText = toplamSatis + " Adet";
+        document.getElementById('totalKumbara').innerText = toplamKumbara.toLocaleString() + " TL";
+
+        document.getElementById('rekorTutar').innerText = enIyiKazanc.toLocaleString() + " TL";
+        document.getElementById('rekorTarih').innerText = enIyiTarih;
+
+        let gunlukOrtalama = 0;
+        if(essizGunler.size > 0) {
+            gunlukOrtalama = Math.floor(toplamKumbara / essizGunler.size);
+        }
+        document.getElementById('ortalamaKazanc').innerText = gunlukOrtalama.toLocaleString() + " TL";
+
+        setTimeout(() => {
+            let motorYuzde = Math.min((toplamKumbara / motorHedef) * 100, 100).toFixed(1);
+            let arabaYuzde = Math.min((toplamKumbara / arabaHedef) * 100, 100).toFixed(1);
+
+            document.getElementById('motorBar').style.width = motorYuzde + '%';
+            document.getElementById('motorYuzde').innerText = '%' + motorYuzde;
+
+            document.getElementById('arabaBar').style.width = arabaYuzde + '%';
+            document.getElementById('arabaYuzde').innerText = '%' + arabaYuzde;
+
+            let motorKalan = Math.max(0, motorHedef - toplamKumbara);
+            let motorKalanElement = document.getElementById('motorKalan');
+            let motorTahminElement = document.getElementById('motorTahmin');
+
+            if (motorKalan === 0) {
+                motorKalanElement.innerText = "🎉 HEDEF TAMAMLANDI!";
+                motorKalanElement.className = "text-[10px] font-black text-green-400 mt-1 uppercase tracking-wider";
+                motorTahminElement.innerText = "Görev başarıyla tamamlandı devrem! 🦅";
+                motorTahminElement.className = "text-[9px] text-green-500 text-right mt-1 font-bold";
+            } else {
+                motorKalanElement.innerText = "Kalan: " + motorKalan.toLocaleString() + " TL";
+                motorKalanElement.className = "text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-wider";
+                if(gunlukOrtalama > 0) {
+                    let kalanGun = Math.ceil(motorKalan / gunlukOrtalama);
+                    let teslimatTarihi = new Date();
+                    teslimatTarihi.setDate(teslimatTarihi.getDate() + kalanGun);
+                    let formatliTarih = teslimatTarihi.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+                    motorTahminElement.innerText = "⏳ Tahmini Teslimat: " + formatliTarih + " (" + kalanGun + " Gün)";
+                } else {
+                    motorTahminElement.innerText = "⏳ Tahmini Teslimat: Veri bekleniyor...";
+                }
+            }
+
+            let arabaKalan = Math.max(0, arabaHedef - toplamKumbara);
+            let arabaKalanElement = document.getElementById('arabaKalan');
+            let arabaTahminElement = document.getElementById('arabaTahmin');
+
+            if (arabaKalan === 0) {
+                arabaKalanElement.innerText = "🎉 BÜYÜK HEDEF TAMAMLANDI!";
+                arabaKalanElement.className = "text-[10px] font-black text-green-400 mt-1 uppercase tracking-wider";
+                arabaTahminElement.innerText = "Sen artık efsanesin! 👑";
+                arabaTahminElement.className = "text-[9px] text-green-500 text-right mt-1 font-bold";
+            } else {
+                arabaKalanElement.innerText = "Kalan: " + arabaKalan.toLocaleString() + " TL";
+                arabaKalanElement.className = "text-[10px] font-bold text-purple-400 mt-1 uppercase tracking-wider";
+                if(gunlukOrtalama > 0) {
+                    let kalanGun = Math.ceil(arabaKalan / gunlukOrtalama);
+                    let teslimatTarihi = new Date();
+                    teslimatTarihi.setDate(teslimatTarihi.getDate() + kalanGun);
+                    let formatliTarih = teslimatTarihi.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+                    arabaTahminElement.innerText = "⏳ Tahmini Teslimat: " + formatliTarih + " (" + kalanGun + " Gün)";
+                } else {
+                    arabaTahminElement.innerText = "⏳ Tahmini Teslimat: Veri bekleniyor...";
+                }
+            }
+
+        }, 100);
+    }
+
+    function gecmisiYukle() {
+        let kayitlar = JSON.parse(localStorage.getItem('saha_kayitlar')) || [];
+        let container = document.getElementById('historyContainer');
+
+        if(kayitlar.length === 0) {
+            container.innerHTML = `<p class="text-center text-gray-600 text-sm mt-10 italic">Veri tabanı tertemiz, siftah bekliyor.</p>`;
+            return;
+        }
+
+        let haftalar = {};
+        kayitlar.forEach(k => {
+            let w = getWeekNumber(new Date(k.gercekTarih));
+            let yil = new Date(k.gercekTarih).getFullYear();
+            let key = `Hafta ${w} (${yil})`;
+            if(!haftalar[key]) haftalar[key] = { toplamAdet: 0, toplamKazanc: 0, gunler: [] };
+            haftalar[key].gunler.push(k);
+            haftalar[key].toplamAdet += k.satis;
+            haftalar[key].toplamKazanc += k.kazanc;
+        });
+
+        let htmlStr = '';
+        Object.keys(haftalar).sort().reverse().forEach(haftaIsmi => {
+            let data = haftalar[haftaIsmi];
+            let gunlerHtml = '';
+            data.gunler.sort((a,b) => b.id - a.id).forEach(gun => {
+                gunlerHtml += `
+                        <div class="flex justify-between items-center py-3 border-b border-gray-800 last:border-0">
+                            <div>
+                                <span class="text-xs font-bold text-gray-400">${gun.tarih}</span>
+                                <p class="text-[9px] text-gray-600">${gun.not || 'Giriş'}</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-sm font-black text-green-400">${gun.satis} p. <span class="text-[10px] font-normal text-gray-500 ml-1">(${gun.kazanc} ₺)</span></span>
+                                <button onclick="kayitSil(${gun.id})" class="text-red-500 hover:text-red-400 p-1 rounded-md transition hover:bg-red-500/10" title="Kaydı Sil">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+            });
+            htmlStr += `
+                    <div class="glass overflow-hidden mb-4">
+                        <div class="bg-[#111827] p-4 flex justify-between items-center cursor-pointer border-b border-gray-800" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                            <div>
+                                <h3 class="font-bold text-blue-400 text-sm tracking-wider uppercase">${haftaIsmi}</h3>
+                                <p class="text-[10px] text-gray-400 font-bold mt-1">Haftalık: ${data.toplamKazanc.toLocaleString()} TL</p>
+                            </div>
+                            <span class="text-gray-600 text-xs">▼</span>
+                        </div>
+                        <div class="p-4 bg-[#0B1120] hidden">${gunlerHtml}</div>
+                    </div>
+                `;
+        });
+        container.innerHTML = htmlStr;
+    }
+
+    function verileriTemizle() {
+        if(confirm("Tüm kayıtları sıfırlıyorsun, emin misin?")) {
+            localStorage.clear();
+            window.location.reload();
+        }
+    }
+
+    window.onload = () => {
+        let kayitliTema = localStorage.getItem('saha_tema') || 'default';
+        document.body.setAttribute('data-theme', kayitliTema);
+
+        yukle();
+        saatiGuncelle();
+        setInterval(saatiGuncelle, 1000);
+        canliKurCek();
+        setInterval(canliKurCek, 60000);
+    };
+</script>
+</body>
+</html>
