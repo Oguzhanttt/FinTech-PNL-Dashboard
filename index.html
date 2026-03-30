@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Saha & Lojistik Operasyon Merkezi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0B1120; color: #f8fafc; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; transition: background-color 0.4s ease; -webkit-tap-highlight-color: transparent; }
+        .glass { background: rgba(17, 24, 39, 0.65); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.8); transition: all 0.3s ease; }
+        input { background: rgba(31, 41, 55, 0.8) !important; color: white !important; border: 1px solid rgba(255,255,255,0.1) !important; transition: all 0.3s; }
+        input:focus { border-color: #3b82f6 !important; outline: none; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2); }
+        .blue-btn { background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: white; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3); }
+        .green-btn { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: white; box-shadow: 0 4px 15px rgba(22, 163, 74, 0.3); }
+        .gold-btn { background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%); color: black; box-shadow: 0 4px 15px rgba(234, 179, 8, 0.3); }
+        .nav-item { color: #4b5563; transition: all 0.2s; }
+        .nav-item.active { color: #3b82f6; }
+        .progress-bar { transition: width 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        ::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .live-dot { animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+        .digital-clock { font-variant-numeric: tabular-nums; letter-spacing: 1px; }
+        .target-gradient-motor { background: linear-gradient(90deg, #1e3a8a 0%, #3b82f6 100%); }
+        .target-gradient-araba { background: linear-gradient(90deg, #4c1d95 0%, #a855f7 100%); }
+
+        /* TEMA MOTORU */
+        body[data-theme="rossoneri"] { background-color: #0f0202 !important; }
+        body[data-theme="rossoneri"] .glass { background-color: rgba(26, 5, 5, 0.7) !important; border-color: rgba(239, 68, 68, 0.2) !important; }
+        body[data-theme="matrix"] { background-color: #021004 !important; }
+        body[data-theme="matrix"] .glass { background-color: rgba(5, 31, 11, 0.7) !important; border-color: rgba(34, 197, 94, 0.2) !important; }
+        body[data-theme="galacticos"] { background-color: #0f172a !important; }
+        body[data-theme="galacticos"] .glass { background-color: rgba(30, 41, 59, 0.7) !important; border-color: rgba(234, 179, 8, 0.2) !important; }
+    </style>
+</head>
+<body data-theme="default" class="h-screen flex flex-col relative overflow-hidden max-w-md mx-auto border-x border-gray-800 shadow-2xl bg-[#0B1120]">
+
+<div class="fixed top-[-10%] left-[-20%] w-80 h-80 bg-blue-600/20 rounded-full mix-blend-screen filter blur-[80px] pointer-events-none z-0"></div>
+<div class="fixed top-[40%] right-[-20%] w-72 h-72 bg-green-600/10 rounded-full mix-blend-screen filter blur-[80px] pointer-events-none z-0"></div>
+<div class="fixed bottom-[-10%] left-[10%] w-96 h-96 bg-purple-600/10 rounded-full mix-blend-screen filter blur-[100px] pointer-events-none z-0"></div>
+
+<div id="tab-radar" class="tab-content active flex-1 overflow-y-auto p-5 pb-24 relative z-10">
+    <div class="glass p-5 mb-5 border-l-4 border-cyan-500 bg-gradient-to-r from-cyan-900/10 to-transparent text-center">
+        <p id="radarDate" class="text-xs font-bold text-cyan-400 uppercase tracking-widest mb-1">Yükleniyor...</p>
+        <h2 id="radarTime" class="text-5xl font-black text-white tracking-tighter digital-clock drop-shadow-md">00:00</h2>
+        <p id="radarDay" class="text-sm font-bold text-gray-400 mt-1 uppercase">...</p>
+    </div>
+
+    <div class="glass p-5 mb-5 border-t border-gray-800/50">
+        <div class="flex justify-between items-center mb-4">
+            <div>
+                <h3 class="text-xs font-black text-white tracking-widest uppercase flex items-center gap-1.5">
+                    <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg> Çanakkale Merkez
+                </h3>
+                <p id="havaDurumuText" class="text-[10px] text-gray-400 font-bold mt-1">Radara Bağlanılıyor...</p>
+            </div>
+            <div class="text-right"><span id="havaDerece" class="text-3xl font-black text-white">--°</span></div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 mb-4">
+            <div class="bg-black/30 rounded-lg p-3 border border-gray-800/50">
+                <p class="text-[9px] text-gray-500 uppercase font-bold mb-1 flex items-center gap-1"><svg class="w-3 h-3 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg> Rüzgar</p>
+                <p id="havaRuzgar" class="text-sm font-black text-white">-- km/h</p>
+            </div>
+            <div class="bg-black/30 rounded-lg p-3 border border-gray-800/50">
+                <p class="text-[9px] text-gray-500 uppercase font-bold mb-1 flex items-center gap-1"><svg class="w-3 h-3 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"></path></svg> Yağmur</p>
+                <p id="havaYagmur" class="text-sm font-black text-white">%--</p>
+            </div>
+        </div>
+        <div id="havaUyari" class="text-[10px] font-bold tracking-wider uppercase text-center py-2.5 rounded-lg border bg-white/5 border-white/5 text-gray-400">Veri Bekleniyor...</div>
+    </div>
+
+    <div class="mb-5">
+        <h3 class="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-3 ml-1 flex items-center gap-1.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Önümüzdeki 12 Saat</h3>
+        <div id="hourlyForecastContainer" class="flex overflow-x-auto hide-scrollbar pb-2 space-x-3"><p class="text-xs text-gray-500 italic px-2">Veri Yükleniyor...</p></div>
+    </div>
+</div>
+
+<div id="tab-ozet" class="tab-content flex-1 overflow-y-auto p-5 pb-24 relative z-10">
+    <div class="glass p-5 text-center mb-5 border-t-4 border-blue-500 bg-gradient-to-b from-blue-900/10 to-transparent">
+        <p class="text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-1">Genel Toplam Kasa</p>
+        <h2 id="totalKumbara" class="text-4xl font-black text-white drop-shadow-md">0 TL</h2>
+        <div class="grid grid-cols-2 gap-4 mt-5 border-t border-gray-800/50 pt-4">
+            <div class="border-r border-gray-800/50 pr-2">
+                <p class="text-[9px] text-blue-400 uppercase font-bold tracking-tighter mb-1 flex justify-center items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg> Saha Satış</p>
+                <p id="totalSatisKazanc" class="text-lg font-black text-white">0 TL</p>
+                <p id="totalSatisAdet" class="text-[9px] text-gray-500 mt-0.5">0 Adet</p>
+            </div>
+            <div class="pl-2">
+                <p class="text-[9px] text-green-400 uppercase font-bold tracking-tighter mb-1 flex justify-center items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg> Fly Kurye</p>
+                <p id="totalKuryeKazanc" class="text-lg font-black text-white">0 TL</p>
+                <p id="totalKuryeAdet" class="text-[9px] text-gray-500 mt-0.5">0 Paket</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass p-5 mb-5">
+        <h3 class="text-xs font-black text-gray-300 tracking-widest uppercase mb-6 text-center flex items-center justify-center gap-2"><svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> Gelecek Planı & Teslimat</h3>
+
+        <div class="mb-6">
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h4 class="text-xs font-bold text-white tracking-wider flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path></svg>
+                        <span id="motorIsimDisplay">1. HEDEF</span>
+                        <span id="motorHedefLabel" class="text-gray-500 font-normal text-[10px] ml-1"></span>
+                    </h4>
+                    <p id="motorKalan" class="text-[10px] font-bold text-blue-400 mt-1 uppercase tracking-wider">Kalan: Hesaplanıyor...</p>
+                </div>
+                <span id="motorYuzde" class="text-2xl font-black text-blue-400 drop-shadow-md">%0</span>
+            </div>
+            <div class="w-full bg-gray-900/80 rounded-full h-4 border border-gray-700/50 p-[2px] overflow-hidden mb-2 shadow-inner">
+                <div id="motorBar" class="target-gradient-motor h-full rounded-full progress-bar relative" style="width: 0%"><div class="absolute right-0 top-0 bottom-0 w-1.5 bg-white/80 rounded-full"></div></div>
+            </div>
+            <p id="motorTahmin" class="text-[9px] text-gray-400 text-right italic">⏳ Tahmini Teslimat: Hesaplanıyor...</p>
+        </div>
+
+        <div>
+            <div class="flex justify-between items-end mb-2">
+                <div>
+                    <h4 class="text-xs font-bold text-white tracking-wider flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                        <span id="arabaIsimDisplay">2. HEDEF</span>
+                        <span id="arabaHedefLabel" class="text-gray-500 font-normal text-[10px] ml-1"></span>
+                    </h4>
+                    <p id="arabaKalan" class="text-[10px] font-bold text-purple-400 mt-1 uppercase tracking-wider">Kalan: Hesaplanıyor...</p>
+                </div>
+                <span id="arabaYuzde" class="text-2xl font-black text-purple-400 drop-shadow-md">%0</span>
+            </div>
+            <div class="w-full bg-gray-900/80 rounded-full h-4 border border-gray-700/50 p-[2px] overflow-hidden mb-2 shadow-inner">
+                <div id="arabaBar" class="target-gradient-araba h-full rounded-full progress-bar relative" style="width: 0%"><div class="absolute right-0 top-0 bottom-0 w-1.5 bg-white/80 rounded-full"></div></div>
+            </div>
+            <p id="arabaTahmin" class="text-[9px] text-gray-400 text-right italic">⏳ Tahmini Teslimat: Hesaplanıyor...</p>
+        </div>
+    </div>
+
+    <div class="glass p-5 mb-2 border-l-4 border-yellow-500 bg-gradient-to-r from-yellow-900/10 to-transparent">
+        <h3 class="text-xs font-black text-yellow-500 tracking-widest uppercase mb-4 text-center flex items-center justify-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg> Sektörel Rekorlar</h3>
+        <div class="space-y-4">
+            <div class="flex justify-between items-center border-b border-gray-800/50 pb-3">
+                <span class="text-[10px] font-bold text-blue-400 uppercase flex items-center gap-1.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg> Satış Rekoru</span>
+                <div class="text-right"><span id="rekorSatisTutar" class="text-sm font-black text-white">0 TL</span><p id="rekorSatisTarih" class="text-[8px] text-gray-500 mt-0.5">-</p></div>
+            </div>
+            <div class="flex justify-between items-center border-b border-gray-800/50 pb-3">
+                <span class="text-[10px] font-bold text-green-400 uppercase flex items-center gap-1.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg> Kurye Rekoru</span>
+                <div class="text-right"><span id="rekorKuryeTutar" class="text-sm font-black text-white">0 TL</span><p id="rekorKuryeTarih" class="text-[8px] text-gray-500 mt-0.5">-</p></div>
+            </div>
+            <div class="flex justify-between items-center pt-1">
+                <span class="text-[10px] font-bold text-gray-400 uppercase flex items-center gap-1.5"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2-2h-2a2 2 0 01-2-2z"></path></svg> Günlük Ortalama</span>
+                <span id="ortalamaKazanc" class="text-sm font-black text-yellow-500">0 TL</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <button onclick="document.getElementById('targetModal').classList.toggle('hidden')" class="w-full text-[9px] text-gray-500 font-bold uppercase tracking-widest hover:text-white transition mb-2">[ AYARLAR & TEMA ]</button>
+        <div id="targetModal" class="hidden glass p-4 space-y-4 border border-gray-800 mb-4">
+            <div>
+                <p class="text-[9px] text-gray-400 font-bold uppercase mb-2">Hedefleri Güncelle</p>
+                <div class="flex flex-col gap-2 mb-3">
+                    <div class="flex gap-2">
+                        <input type="text" id="setMotorIsim" class="w-1/2 p-2 rounded-lg text-xs" placeholder="1. Hedef Adı">
+                        <input type="number" id="setMotor" class="w-1/2 p-2 rounded-lg text-xs" placeholder="1. Hedef ₺">
+                    </div>
+                    <div class="flex gap-2">
+                        <input type="text" id="setArabaIsim" class="w-1/2 p-2 rounded-lg text-xs" placeholder="2. Hedef Adı">
+                        <input type="number" id="setAraba" class="w-1/2 p-2 rounded-lg text-xs" placeholder="2. Hedef ₺">
+                    </div>
+                </div>
+                <button onclick="hedefleriKaydet()" class="w-full blue-btn py-2 rounded-lg text-[10px] font-bold uppercase tracking-wider">Kaydet</button>
+            </div>
+            <div class="pt-3 border-t border-gray-800/50">
+                <p class="text-[9px] text-gray-400 font-bold uppercase mb-2">Tema</p>
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="temaDegistir('default')" class="p-2 rounded bg-white/5 border border-blue-500/50 text-[10px] text-white">Klasik</button>
+                    <button onclick="temaDegistir('rossoneri')" class="p-2 rounded bg-white/5 border border-red-500/50 text-[10px] text-white">Rossoneri</button>
+                    <button onclick="temaDegistir('matrix')" class="p-2 rounded bg-white/5 border border-green-500/50 text-[10px] text-white">Matrix</button>
+                    <button onclick="temaDegistir('galacticos')" class="p-2 rounded bg-white/5 border border-yellow-500/50 text-[10px] text-white">Galacticos</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="tab-islem" class="tab-content flex-1 overflow-y-auto p-5 pb-24 relative z-10">
+    <div class="flex items-center justify-between glass p-4 mb-5 border-l-4 border-purple-500 bg-gradient-to-r from-purple-900/10 to-transparent">
+        <div><p id="currentDate" class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Yükleniyor...</p><h3 id="currentDay" class="text-lg font-black text-white mt-1 uppercase">Yükleniyor...</h3></div>
+        <div class="text-right"><h2 id="currentTime" class="text-3xl font-black text-purple-400 tracking-tighter digital-clock">00:00:00</h2></div>
+    </div>
+
+    <div class="glass p-5 mb-5 border-l-4 border-green-500 bg-gradient-to-r from-green-900/10 to-transparent mt-2">
+        <h3 class="text-xs font-bold text-green-500 mb-4 uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg> Fly Lojistik</h3>
+        <div class="space-y-3">
+            <input type="number" id="kuryePaket" class="w-full p-4 rounded-xl text-lg font-bold text-center bg-black/20 border-green-900/30" placeholder="Paket Adedi">
+            <button onclick="islemKaydet('kurye')" class="green-btn w-full py-4 rounded-xl font-black text-sm tracking-widest uppercase active:scale-95 transition-all">PAKETLERİ İŞLE (₺65)</button>
+        </div>
+    </div>
+
+    <div class="glass p-5 mb-5 border-l-4 border-blue-500 bg-gradient-to-r from-blue-900/10 to-transparent">
+        <h3 class="text-xs font-bold text-blue-400 mb-4 uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path></svg> Saha Satış & Bahşiş</h3>
+        <div class="space-y-3">
+            <input type="number" id="satis" class="w-full p-4 rounded-xl text-lg font-bold text-center bg-black/20" placeholder="Satış Adedi">
+            <input type="number" id="bahsis" class="w-full p-4 rounded-xl text-lg font-bold text-center bg-black/20" placeholder="Bahşiş (TL)">
+            <button onclick="islemKaydet('satis')" class="blue-btn w-full py-4 rounded-xl font-black text-sm tracking-widest uppercase active:scale-95 transition-transform">SATIŞI KAYDET</button>
+        </div>
+    </div>
+
+    <div class="glass p-5 border-l-4 border-yellow-500 bg-gradient-to-r from-yellow-900/10 to-transparent">
+        <h3 class="text-xs font-bold text-yellow-500 mb-4 uppercase tracking-widest flex items-center gap-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Fiziksel Altın Ekle</h3>
+        <div class="flex gap-2">
+            <input type="number" step="0.01" id="altinGiris" class="w-1/3 p-3 rounded-xl text-[11px] font-bold text-center border-gray-700 bg-black/20" placeholder="Gram">
+            <input type="number" id="altinMaliyet" class="w-1/3 p-3 rounded-xl text-[11px] font-bold text-center border-gray-700 bg-black/20" placeholder="Maliyet ₺">
+            <button onclick="altinEkle()" class="w-1/3 gold-btn text-black font-extrabold rounded-xl text-[10px] uppercase tracking-wider active:scale-95 transition-transform">Kasaya At</button>
+        </div>
+    </div>
+</div>
+
+<div id="tab-kasa" class="tab-content flex-1 overflow-y-auto p-5 pb-24 relative z-10">
+    <div class="glass p-6 text-center mb-5 bg-gradient-to-b from-yellow-900/10 to-transparent border-t-4 border-yellow-500 shadow-[0_0_30px_rgba(234,179,8,0.15)] mt-2">
+        <p class="text-[10px] font-bold text-yellow-500 uppercase mb-2 tracking-widest flex items-center justify-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Toplam Bozdurma Değeri</p>
+        <h2 id="altinTLText" class="text-4xl font-black text-green-400 drop-shadow-md">0 TL</h2>
+        <div class="flex justify-center items-center gap-4 mt-4 border-t border-gray-800/50 pt-4 text-center">
+            <div><p class="text-[9px] text-gray-500 uppercase font-bold">Toplam Gram</p><p id="toplamAltin" class="text-xl font-black text-white">0.00 Gr</p></div>
+            <div class="w-px h-8 bg-gray-800/50"></div>
+            <div>
+                <p class="text-[9px] text-gray-500 uppercase font-bold">Banka Kuru</p>
+                <div class="flex items-center gap-1 justify-center">
+                    <input type="number" id="manuelKur" onchange="kurGuncelle()" class="w-20 bg-transparent text-yellow-500 font-black outline-none text-center text-lg border-b border-yellow-500/30 pb-1 focus:border-yellow-500">
+                    <span class="text-[10px] text-yellow-600 font-bold">₺</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass p-5 text-center mb-5 border border-gray-800/50">
+        <p class="text-[10px] font-bold text-gray-400 tracking-widest uppercase mb-1">Cebinden Çıkan Toplam Maliyet</p>
+        <h2 id="altinMaliyetKarsiligi" class="text-xl font-black text-gray-300">0 TL</h2>
+        <p id="genelKarZarar" class="text-[11px] font-black mt-2 tracking-wider text-gray-500">Net PNL: Hesaplanıyor...</p>
+    </div>
+
+    <h3 class="text-[10px] font-bold text-gray-500 tracking-widest uppercase mb-3 ml-2 flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Kasa Hareketleri & PNL</h3>
+    <div id="altinGeçmişiContainer" class="space-y-2"></div>
+</div>
+
+<div id="tab-gecmis" class="tab-content flex-1 overflow-y-auto p-5 pb-24 relative z-10">
+    <h2 class="text-center text-sm font-bold tracking-widest mb-5 text-gray-400 uppercase flex items-center justify-center gap-2 mt-2"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg> Geçmiş Operasyonlar</h2>
+    <div id="historyContainer" class="space-y-4"></div>
+    <div class="text-center mt-10 pb-4 border-t border-gray-800/50 pt-4">
+        <button onclick="verileriTemizle()" class="text-[10px] text-red-500/50 hover:text-red-500 font-bold tracking-widest uppercase transition flex items-center justify-center gap-1 mx-auto"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg> Tüm Sistemi Sıfırla</button>
+    </div>
+</div>
+
+<div class="absolute bottom-0 w-full bg-[#0B1120]/90 backdrop-blur-lg border-t border-gray-800 flex justify-between px-1 py-2 pb-6 z-50">
+    <button onclick="switchTab('radar', this)" class="nav-item active flex flex-col items-center p-2 w-1/5 text-blue-500 hover:text-blue-400">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg><span class="text-[8px] font-bold uppercase mt-1">RADAR</span>
+    </button>
+    <button onclick="switchTab('ozet', this)" class="nav-item flex flex-col items-center p-2 w-1/5 text-gray-500 hover:text-gray-300">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg><span class="text-[8px] font-bold uppercase mt-1">ÖZET</span>
+    </button>
+    <button onclick="switchTab('islem', this)" class="nav-item flex flex-col items-center p-2 w-1/5 text-gray-500 hover:text-gray-300">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg><span class="text-[8px] font-bold uppercase mt-1">İŞLEM</span>
+    </button>
+    <button onclick="switchTab('kasa', this)" class="nav-item flex flex-col items-center p-2 w-1/5 text-gray-500 hover:text-gray-300">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08-.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span class="text-[8px] font-bold uppercase mt-1">KASA</span>
+    </button>
+    <button onclick="switchTab('gecmis', this)" class="nav-item flex flex-col items-center p-2 w-1/5 text-gray-500 hover:text-gray-300">
+        <svg class="w-5 h-5 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg><span class="text-[8px] font-bold uppercase mt-1">GEÇMİŞ</span>
+    </button>
+</div>
+
+<script>
+    const db = {
+        get: (key) => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch(e) { return []; } },
+        set: (key, val) => localStorage.setItem(key, JSON.stringify(val)),
+        num: (key, def) => parseFloat(localStorage.getItem(key)) || def
+    };
+
+    let anlikAltinKuru = db.num('altin_kuru', 6641);
+    let otomatikBozdurmaKuru = db.num('oto_boz_kuru', 6430);
+    let lastApiCall = 0;
+
+    function temaDegistir(temaAdi) {
+        document.body.setAttribute('data-theme', temaAdi);
+        localStorage.setItem('saha_tema', temaAdi);
+    }
+
+    function switchTab(tabId, btnElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabId).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(el => { el.classList.remove('active', 'text-blue-500'); el.classList.add('text-gray-500'); });
+        btnElement.classList.remove('text-gray-500'); btnElement.classList.add('active', 'text-blue-500');
+    }
+
+    function saatiGuncelle() {
+        const simdi = new Date();
+        const timeStr = simdi.getHours().toString().padStart(2, '0') + ':' + simdi.getMinutes().toString().padStart(2, '0');
+        const dateStr = simdi.getDate() + ' ' + ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'][simdi.getMonth()] + ' ' + simdi.getFullYear();
+        const dayStr = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'][simdi.getDay()];
+
+        document.getElementById('currentTime').innerText = `${simdi.getHours().toString().padStart(2, '0')}:${simdi.getMinutes().toString().padStart(2, '0')}:${simdi.getSeconds().toString().padStart(2, '0')}`;
+        document.getElementById('currentDate').innerText = dateStr;
+        document.getElementById('currentDay').innerText = dayStr;
+
+        document.getElementById('radarTime').innerText = timeStr;
+        document.getElementById('radarDate').innerText = dateStr;
+        document.getElementById('radarDay').innerText = dayStr;
+    }
+
+    function getWeatherEmoji(code) {
+        if(code >= 1 && code <= 3) return "⛅";
+        if(code >= 51 && code <= 67) return "🌧️";
+        if(code >= 71 && code <= 77) return "❄️";
+        if(code >= 80 && code <= 82) return "☔";
+        if(code >= 95) return "⛈️";
+        return "☀️";
+    }
+
+    async function apiServisleriGuncelle() {
+        let now = Date.now();
+        if (now - lastApiCall < 60000) return;
+        lastApiCall = now;
+
+        try {
+            let res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=40.1553&longitude=26.4142&current_weather=true&hourly=temperature_2m,precipitation_probability,windspeed_10m,weathercode&timezone=Europe%2FIstanbul&forecast_days=2');
+            let data = await res.json();
+
+            let temp = data.current_weather.temperature, wind = data.current_weather.windspeed, code = data.current_weather.weathercode;
+            let simdi = new Date();
+            let currentIndex = data.hourly.time.findIndex(t => new Date(t).getHours() === simdi.getHours() && new Date(t).getDate() === simdi.getDate());
+            if (currentIndex === -1) currentIndex = 0;
+
+            let yagmur = data.hourly.precipitation_probability[currentIndex] || 0;
+            let durum = code >= 95 ? "Fırtınalı" : code >= 80 ? "Sağanak" : code >= 71 ? "Karlı" : code >= 51 ? "Yağmurlu" : code >= 1 ? "Parçalı Bulutlu" : "Açık / Güneşli";
+            let uyari = wind > 40 ? ["ŞİDDETLİ RÜZGAR! Dikkatli sür!", "text-red-500 border-red-500/30"] : wind > 25 ? ["Sert Lodos/Poyraz. Dikkat.", "text-yellow-500 border-yellow-500/30"] : yagmur > 40 ? ["Yağmur ihtimali yüksek! Yağmurluk al.", "text-blue-400 border-blue-500/30"] : ["Hava operasyon için ideal.", "text-green-400 border-green-500/30"];
+
+            document.getElementById('havaDerece').innerText = temp + "°";
+            document.getElementById('havaDurumuText').innerText = durum;
+            document.getElementById('havaRuzgar').innerText = wind + " km/h";
+            document.getElementById('havaYagmur').innerText = "%" + yagmur;
+            document.getElementById('havaUyari').innerText = uyari[0];
+            document.getElementById('havaUyari').className = `text-[10px] font-bold tracking-wider uppercase text-center py-2.5 rounded-lg border bg-black/20 ${uyari[1]}`;
+
+            let hourlyData = data.hourly.time.slice(currentIndex, currentIndex + 12);
+            document.getElementById('hourlyForecastContainer').innerHTML = hourlyData.map((time, i) => {
+                let hCode = data.hourly.weathercode[currentIndex + i], hWind = data.hourly.windspeed_10m[currentIndex + i], hRain = data.hourly.precipitation_probability[currentIndex + i];
+                let hIcon = getWeatherEmoji(hCode);
+                return `
+                    <div class="flex-none bg-black/30 rounded-xl p-3 text-center min-w-[75px] border border-gray-800/50 flex flex-col items-center snap-start">
+                        <p class="text-[10px] text-gray-400 font-bold mb-1">${new Date(time).getHours().toString().padStart(2,'0')}:00</p>
+                        <p class="text-xl mb-1">${hIcon}</p>
+                        <p class="text-sm font-black text-white">${Math.round(data.hourly.temperature_2m[currentIndex + i])}°</p>
+                        <div class="mt-2 w-full space-y-1">
+                            <p class="text-[8px] font-bold ${hWind > 25 ? 'text-red-400':'text-cyan-400'} bg-white/5 rounded py-0.5">💨 ${hWind}</p>
+                            <p class="text-[8px] font-bold ${hRain > 30 ? 'text-blue-400':'text-gray-500'} bg-white/5 rounded py-0.5">☔ %${hRain}</p>
+                        </div>
+                    </div>`;
+            }).join('');
+        } catch (e) { document.getElementById('havaDurumuText').innerText = "Çevrimdışı (Bağlantı Yok)"; }
+
+        try {
+            let response = await fetch('https://api.binance.com/api/v3/ticker/price?symbols=%5B%22PAXGUSDT%22,%22USDTTRY%22%5D');
+            let jData = await response.json();
+            let safSpot = (parseFloat(jData.find(x => x.symbol === 'PAXGUSDT').price) / 31.1034) * parseFloat(jData.find(x => x.symbol === 'USDTTRY').price);
+
+            anlikAltinKuru = Math.floor(safSpot * 1.0155);
+            otomatikBozdurmaKuru = Math.round(anlikAltinKuru * 0.9685);
+            db.set('altin_kuru', anlikAltinKuru); db.set('oto_boz_kuru', otomatikBozdurmaKuru);
+            if(!localStorage.getItem('manuel_bozdurma_kuru')) document.getElementById('kurBilgiText').innerText = "Yapı Kredi Makas (Bağlantı Aktif)";
+        } catch(e) { console.log("Altın çevrimdışı."); }
+
+        guncelleUI();
+    }
+
+    function islemKaydet(tip) {
+        let inputEl = document.getElementById(tip === 'kurye' ? 'kuryePaket' : 'satis');
+        let adet = parseInt(inputEl.value);
+        if(isNaN(adet) || adet <= 0) { alert("Geçerli bir adet girmelisin!"); return; }
+
+        let bahsis = tip === 'satis' ? (parseInt(document.getElementById('bahsis').value) || 0) : 0;
+        let bg = new Date(), gun = bg.getDay();
+        let yevmiye = (gun === 0 || gun === 6) ? 900 : 700;
+        let prim = (adet > 15) ? Math.floor((adet - 15) / 3) * 100 : 0;
+        let kazanc = tip === 'kurye' ? (adet * 65) : (yevmiye + prim + bahsis);
+
+        let kayitlar = db.get('saha_kayitlar');
+        kayitlar.push({
+            id: Date.now(),
+            tarih: bg.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short', year: 'numeric' }),
+            gercekTarih: bg.toISOString(),
+            sadeTarih: bg.toISOString().split('T')[0],
+            islemTipi: tip,
+            kuryePaket: tip==='kurye'?adet:0,
+            satis: tip==='satis'?adet:0,
+            kazanc: kazanc,
+            not: tip === 'kurye' ? "Fly Lojistik" : (gun===0||gun===6?"Hafta Sonu Satış":"Hafta İçi Satış")
+        });
+
+        db.set('saha_kayitlar', kayitlar);
+
+        inputEl.value = '';
+        if(tip === 'satis') document.getElementById('bahsis').value = '';
+
+        guncelleUI();
+        alert(`${kazanc} TL kasaya eklendi devrem! 💸`);
+    }
+
+    function altinEkle() {
+        let girilen = parseFloat(document.getElementById('altinGiris').value);
+        let maliyet = parseFloat(document.getElementById('altinMaliyet').value);
+        if(isNaN(girilen) || girilen <= 0) return;
+
+        let alisKuru = (!isNaN(maliyet) && maliyet > 0) ? maliyet : anlikAltinKuru;
+        let altinKayitlari = db.get('altin_kayitlari');
+        altinKayitlari.push({ id: Date.now(), gr: girilen, tarih: new Date().toLocaleDateString('tr-TR'), alisFiyati: alisKuru });
+
+        db.set('altin_kayitlari', altinKayitlari);
+        document.getElementById('altinGiris').value = '';
+        document.getElementById('altinMaliyet').value = '';
+        guncelleUI();
+        alert(`Kütle Başarıyla Eklendi! ✨`);
+    }
+
+    function altinSil(id) { if(confirm("Silmek istediğine emin misin?")) { db.set('altin_kayitlari', db.get('altin_kayitlari').filter(a => a.id !== id)); guncelleUI(); } }
+    function kayitSil(id) { if(confirm("Bu kaydı silmek istediğine emin misin?")) { db.set('saha_kayitlar', db.get('saha_kayitlar').filter(x => x.id !== id)); guncelleUI(); } }
+
+    // YENİ HEDEFLERİ KAYDETME FONKSİYONU (İsimleriyle Birlikte)
+    function hedefleriKaydet() {
+        let m = document.getElementById('setMotor').value;
+        let a = document.getElementById('setAraba').value;
+        let mIsim = document.getElementById('setMotorIsim').value;
+        let aIsim = document.getElementById('setArabaIsim').value;
+
+        if(m) db.set('hedef_motor', m);
+        if(a) db.set('hedef_araba', a);
+        if(mIsim) localStorage.setItem('hedef_1_isim', mIsim);
+        if(aIsim) localStorage.setItem('hedef_2_isim', aIsim);
+
+        document.getElementById('targetModal').classList.add('hidden');
+
+        document.getElementById('setMotor').value = '';
+        document.getElementById('setAraba').value = '';
+        document.getElementById('setMotorIsim').value = '';
+        document.getElementById('setArabaIsim').value = '';
+
+        guncelleUI();
+    }
+
+    function kurGuncelle() { let val = parseFloat(document.getElementById('manuelKur').value); if(val>0) db.set('manuel_bozdurma_kuru', val); else localStorage.removeItem('manuel_bozdurma_kuru'); guncelleUI(); }
+    function verileriTemizle() { if(confirm("Tüm kayıtları sıfırlıyorsun, emin misin?")) { localStorage.clear(); window.location.reload(); } }
+
+    function animateValue(obj, start, end, duration) {
+        let startTimestamp = null;
+        const step = (timestamp) => {
+            if (!startTimestamp) startTimestamp = timestamp;
+            const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+            obj.innerHTML = Math.floor(progress * (end - start) + start).toLocaleString() + " TL";
+            if (progress < 1) window.requestAnimationFrame(step);
+        };
+        window.requestAnimationFrame(step);
+    }
+
+    function getWeekNumber(d) {
+        d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        d.setUTCDate(d.getUTCDate() + 4 - (d.getUTCDay()||7));
+        return Math.ceil((((d - new Date(Date.UTC(d.getUTCFullYear(),0,1))) / 86400000) + 1)/7);
+    }
+
+    function guncelleUI() {
+        let kayitlar = db.get('saha_kayitlar');
+
+        let ts=0, tk=0, tkz=0, es=0, ek=0, esk="-", ekk="-", gunler=new Set();
+        kayitlar.forEach(k => {
+            tkz += k.kazanc; gunler.add(k.sadeTarih);
+            if (k.islemTipi === "kurye" || k.kuryePaket > 0) { tk += (k.kuryePaket||0); if(k.kazanc > ek) { ek = k.kazanc; ekk = k.tarih; } }
+            else { ts += (k.satis||0); if(k.kazanc > es) { es = k.kazanc; esk = k.tarih; } }
+        });
+
+        let elKumbara = document.getElementById('totalKumbara');
+        let currentKumbara = parseInt(elKumbara.innerText.replace(/[^0-9]/g, '')) || 0;
+        if(currentKumbara !== tkz) animateValue(elKumbara, currentKumbara, tkz, 500);
+
+        document.getElementById('totalSatisKazanc').innerText = (kayitlar.filter(k=>k.islemTipi!=="kurye" && !k.kuryePaket).reduce((a,b)=>a+b.kazanc,0)).toLocaleString() + " TL";
+        document.getElementById('totalKuryeKazanc').innerText = (kayitlar.filter(k=>k.islemTipi==="kurye" || k.kuryePaket>0).reduce((a,b)=>a+b.kazanc,0)).toLocaleString() + " TL";
+        document.getElementById('totalSatisAdet').innerText = ts + " Adet";
+        document.getElementById('totalKuryeAdet').innerText = tk + " Paket";
+        document.getElementById('rekorSatisTutar').innerText = es.toLocaleString() + " TL";
+        document.getElementById('rekorSatisTarih').innerText = esk;
+        document.getElementById('rekorKuryeTutar').innerText = ek.toLocaleString() + " TL";
+        document.getElementById('rekorKuryeTarih').innerText = ekk;
+
+        let ortalama = gunler.size > 0 ? Math.floor(tkz / gunler.size) : 0;
+        document.getElementById('ortalamaKazanc').innerText = ortalama.toLocaleString() + " TL";
+
+        // İSİMLENDİRİLMİŞ HEDEFLER EKRANA BASILIYOR
+        let mH = db.num('hedef_motor', 150000), aH = db.num('hedef_araba', 500000);
+        let mIsim = localStorage.getItem('hedef_1_isim') || "YENİ MOTOR";
+        let aIsim = localStorage.getItem('hedef_2_isim') || "BÜYÜK HEDEF";
+
+        document.getElementById('motorIsimDisplay').innerText = mIsim.toUpperCase();
+        document.getElementById('arabaIsimDisplay').innerText = aIsim.toUpperCase();
+
+        document.getElementById('motorHedefLabel').innerText = `(${Math.floor(mH/1000)}B ₺)`;
+        document.getElementById('arabaHedefLabel').innerText = `(${Math.floor(aH/1000)}B ₺)`;
+
+        requestAnimationFrame(() => {
+            let motorYuzde = Math.min((tkz / mH) * 100, 100).toFixed(1), arabaYuzde = Math.min((tkz / aH) * 100, 100).toFixed(1);
+            document.getElementById('motorBar').style.width = motorYuzde + '%'; document.getElementById('motorYuzde').innerText = '%' + motorYuzde;
+            document.getElementById('arabaBar').style.width = arabaYuzde + '%'; document.getElementById('arabaYuzde').innerText = '%' + arabaYuzde;
+
+            let mKalan = Math.max(0, mH - tkz);
+            if (mKalan === 0) { document.getElementById('motorKalan').innerText = "HEDEF TAMAMLANDI!"; document.getElementById('motorTahmin').innerText = "Görev başarıyla tamamlandı devrem!"; }
+            else { document.getElementById('motorKalan').innerText = "Kalan: " + mKalan.toLocaleString() + " TL"; if(ortalama > 0) { let d = new Date(); d.setDate(d.getDate() + Math.ceil(mKalan / ortalama)); document.getElementById('motorTahmin').innerText = "⏳ Tahmini Teslimat: " + d.toLocaleDateString('tr-TR'); } }
+
+            let aKalan = Math.max(0, aH - tkz);
+            if (aKalan === 0) { document.getElementById('arabaKalan').innerText = "BÜYÜK HEDEF TAMAMLANDI!"; document.getElementById('arabaTahmin').innerText = "Sen artık efsanesin!"; }
+            else { document.getElementById('arabaKalan').innerText = "Kalan: " + aKalan.toLocaleString() + " TL"; if(ortalama > 0) { let d = new Date(); d.setDate(d.getDate() + Math.ceil(aKalan / ortalama)); document.getElementById('arabaTahmin').innerText = "⏳ Tahmini Teslimat: " + d.toLocaleDateString('tr-TR'); } }
+        });
+
+        let kur = db.num('manuel_bozdurma_kuru', 0) || otomatikBozdurmaKuru;
+        document.getElementById('manuelKur').value = kur;
+
+        let altinlar = db.get('altin_kayitlari'), tGr = 0, tMal = 0;
+        document.getElementById('altinGeçmişiContainer').innerHTML = altinlar.slice().reverse().map(a => {
+            tGr += a.gr; tMal += a.gr * (a.alisFiyati || anlikAltinKuru);
+            let kz = (a.gr * kur) - (a.gr * (a.alisFiyati || anlikAltinKuru));
+            return `<div class="glass p-3 flex justify-between items-center border-b border-gray-800/50 mb-2">
+                <div class="flex-1"><span class="text-[10px] text-gray-400 font-bold">${a.tarih}</span><p class="text-[8px] text-gray-500 mt-1 uppercase">Mal: ${(a.alisFiyati || anlikAltinKuru).toLocaleString()} ₺/Gr</p></div>
+                <div class="text-right mr-3"><span class="text-sm font-black text-yellow-500 block mb-0.5">${a.gr} Gr</span><span class="text-[9px] font-bold ${kz>0?'text-green-500':kz<0?'text-red-500':'text-gray-500'}">${kz!==0?(kz>0?'▲':'▼')+' '+Math.floor(kz).toLocaleString()+' ₺':'Başabaş'}</span></div>
+                <button onclick="altinSil(${a.id})" class="text-red-500/50 hover:text-red-500"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>
+            </div>`;
+        }).join('') || '<p class="text-center text-[10px] text-gray-600">Kasa boş.</p>';
+
+        let tBoz = Math.floor(tGr * kur), gKz = tBoz - Math.floor(tMal);
+        document.getElementById('toplamAltin').innerText = tGr.toFixed(2) + " Gr";
+        document.getElementById('altinTLText').innerText = tBoz.toLocaleString() + " TL";
+        document.getElementById('altinMaliyetKarsiligi').innerText = Math.floor(tMal).toLocaleString() + " TL";
+        document.getElementById('genelKarZarar').innerHTML = tGr > 0 ? `NET PNL: <span class="${gKz>0?'text-green-500':gKz<0?'text-red-500':'text-gray-500'} text-[13px] ml-1">${gKz>0?'▲ +':gKz<0?'▼ ':''}${gKz.toLocaleString()} ₺</span>` : "Net PNL: Kasa Boş";
+
+        let haftalar = kayitlar.reduce((acc, k) => {
+            let dStr = k.gercekTarih || new Date().toISOString();
+            let w = getWeekNumber(new Date(dStr)), y = new Date(dStr).getFullYear(), key = `Hafta ${w} (${y})`;
+            if(!acc[key]) acc[key] = { hKurye: 0, hSatis: 0, t: 0, gunler: [] };
+            acc[key].gunler.push(k); acc[key].t += k.kazanc;
+            (k.islemTipi === "kurye" || k.kuryePaket > 0) ? acc[key].hKurye += k.kazanc : acc[key].hSatis += k.kazanc;
+            return acc;
+        }, {});
+
+        document.getElementById('historyContainer').innerHTML = Object.keys(haftalar).sort().reverse().map(h => `
+            <div class="glass overflow-hidden mb-4 border-l-2 border-gray-500">
+                <div class="bg-black/30 p-4 flex justify-between items-center cursor-pointer border-b border-gray-800/50" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                    <div class="w-full"><div class="flex justify-between items-center w-full mb-2"><h3 class="font-bold text-white text-sm tracking-wider uppercase">${h}</h3><span class="text-sm font-black text-yellow-500">${haftalar[h].t.toLocaleString()} ₺</span></div>
+                    <div class="flex justify-between w-full text-[9px] font-bold"><span class="text-blue-400">SATIŞ: ${haftalar[h].hSatis.toLocaleString()} ₺</span><span class="text-green-400">KURYE: ${haftalar[h].hKurye.toLocaleString()} ₺</span></div></div>
+                </div>
+                <div class="p-4 bg-transparent hidden">${haftalar[h].gunler.sort((a,b)=>b.id-a.id).map(g => {
+            let isK = g.islemTipi === "kurye" || g.kuryePaket > 0;
+            return `<div class="flex justify-between items-center py-3 border-b border-gray-800/50 last:border-0">
+                        <div><span class="text-xs font-bold text-gray-400">${g.tarih}</span><p class="text-[9px] text-gray-500">${g.not}</p></div>
+                        <div class="flex items-center gap-3"><span class="text-sm font-black ${isK?'text-green-400':'text-blue-400'}">${isK?g.kuryePaket+' Paket':g.satis+' Adet'} <span class="text-[10px] text-gray-500 ml-1">(${g.kazanc} ₺)</span></span><button onclick="kayitSil(${g.id})" class="text-red-500 hover:text-red-400 p-1"><svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button></div>
+                    </div>`;
+        }).join('')}</div>
+            </div>`).join('') || `<p class="text-center text-gray-600 text-sm mt-10 italic">Operasyon geçmişi boş.</p>`;
+    }
+
+    window.onload = () => {
+        temaDegistir(localStorage.getItem('saha_tema') || 'default');
+        saatiGuncelle();
+        apiServisleriGuncelle();
+        guncelleUI();
+        setInterval(saatiGuncelle, 1000);
+        setInterval(apiServisleriGuncelle, 60000);
+    };
+</script>
+</body>
+</html>
